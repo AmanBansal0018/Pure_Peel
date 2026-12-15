@@ -114,37 +114,44 @@ addEventListener('scroll',read,{passive:true});addEventListener('resize',read);r
 const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 
 </script><script>
-// Isolated quote-form script: animation errors cannot stop form submission.
-const WEB3FORMS_ACCESS_KEY = 'f297e0aa-5913-470e-a7e3-6079c53e140c';
+// Reliable PurePeel quote form: handles both button clicks and keyboard submission.
 (() => {
+  const ACCESS_KEY = 'f297e0aa-5913-470e-a7e3-6079c53e140c';
   const form = document.getElementById('f');
   const status = document.getElementById('st');
   const button = document.getElementById('sb');
   if (!form || !status || !button) return;
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  let sending = false;
+  async function sendEnquiry() {
+    if (sending) return;
     status.textContent = '';
-    if (!form.reportValidity()) return;
-
+    status.style.color = '#b3261e';
+    if (!form.reportValidity()) {
+      status.textContent = 'Please complete the required fields.';
+      return;
+    }
     const fields = Object.fromEntries(new FormData(form).entries());
-    if (fields.website) return;
+    if (fields.website) {
+      status.textContent = 'Form verification failed. Please refresh the page and try again.';
+      return;
+    }
     delete fields.website;
-
-    if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE') {
-      status.style.color = '#b3261e';
-      status.textContent = 'The quote form is not connected yet. Please contact the website owner.';
+    if (!ACCESS_KEY) {
+      status.textContent = 'The quote form is temporarily unavailable. Please contact us directly.';
       return;
     }
 
+    sending = true;
     button.disabled = true;
     button.textContent = 'Sending…';
+    status.textContent = 'Sending your enquiry…';
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
+          access_key: ACCESS_KEY,
           subject: 'New PurePeel quote request: ' + (fields.name || 'Website enquiry'),
           from_name: 'PurePeel Website',
           ...fields
@@ -159,9 +166,21 @@ const WEB3FORMS_ACCESS_KEY = 'f297e0aa-5913-470e-a7e3-6079c53e140c';
       status.style.color = '#b3261e';
       status.textContent = error.message || 'Something went wrong. Please try again.';
     } finally {
+      sending = false;
       button.disabled = false;
       button.textContent = 'Send enquiry';
     }
+  }
+
+  // Handle mouse/touch clicks explicitly, without relying on implicit form behaviour.
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    sendEnquiry();
+  });
+  // Also support pressing Enter in a form field.
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    sendEnquiry();
   });
 })();
 </script>
