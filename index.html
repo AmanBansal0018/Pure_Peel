@@ -114,7 +114,7 @@ addEventListener('scroll',read,{passive:true});addEventListener('resize',read);r
 const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 // STATIC EMAIL SETUP: create a free Web3Forms access key for the inbox that should receive enquiries.
 // Paste that key below. The key is designed for use in static websites; do not put private email passwords here.
-const WEB3FORMS_ACCESS_KEY = 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE';
+const WEB3FORMS_ACCESS_KEY = 'f297e0aa-5913-470e-a7e3-6079c53e140c';
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();
  const st=$('st'),b=$('sb');
