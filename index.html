@@ -80,7 +80,7 @@ footer{padding:40px 7vw;border-top:1px solid var(--line);display:flex;justify-co
 <div class="points"><div class="rv"><b>01</b><h3>Quality comes first</h3><p>We select good garlic and peel it carefully, so what reaches you is clean, firm, and fresh.</p></div><div class="rv"><b>02</b><h3>Direct from our factory</h3><p>No middlemen. You deal with the people who peel and pack your garlic.</p></div><div class="rv"><b>03</b><h3>Packs that fit you</h3><p>From 500 g to 10 kg, packed the way your business needs it.</p></div><div class="rv"><b>04</b><h3>Delivered anywhere</h3><p>Tell us your location and we will arrange delivery to you.</p></div></div></div></section>
 
 <section class="s" id="contact"><div class="wrap contact"><div class="info rv"><div class="eyebrow">Contact</div><h2>Tell us what you <em>need.</em></h2><p>Share your pack size and monthly quantity. Your enquiry goes straight to our inbox and we’ll reply by email.</p><p class="loc"><b>Delivery</b><br>We deliver anywhere. Mention your city in the message.</p></div>
-<form id="f" class="rv"><input class="hp" name="website" tabindex="-1" autocomplete="off">
+<form id="f" class="rv">
 <label>Name *<input name="name" autocomplete="name" required></label><label>Email *<input name="email" type="email" autocomplete="email" required></label>
 <label>Phone<input name="phone" type="tel" autocomplete="tel"></label><label>Business<input name="business" autocomplete="organization" placeholder="Restaurant, brand…"></label>
 <label>Pack size<select name="pack"><option>500 g</option><option>1 kg</option><option>5 kg</option><option>10 kg</option><option>Custom size</option></select></label><label>Monthly quantity<input name="quantity" placeholder="e.g. 200 kg"></label>
@@ -132,10 +132,6 @@ const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.cla
       return;
     }
     const fields = Object.fromEntries(new FormData(form).entries());
-    if (fields.website) {
-      status.textContent = 'Form verification failed. Please refresh the page and try again.';
-      return;
-    }
     delete fields.website;
     if (!ACCESS_KEY) {
       status.textContent = 'The quote form is temporarily unavailable. Please contact us directly.';
