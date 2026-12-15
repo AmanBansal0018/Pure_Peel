@@ -81,8 +81,8 @@ footer{padding:40px 7vw;border-top:1px solid var(--line);display:flex;justify-co
 
 <section class="s" id="contact"><div class="wrap contact"><div class="info rv"><div class="eyebrow">Contact</div><h2>Tell us what you <em>need.</em></h2><p>Share your pack size and monthly quantity. Your enquiry goes straight to our inbox and we’ll reply by email.</p><p class="loc"><b>Delivery</b><br>We deliver anywhere. Mention your city in the message.</p></div>
 <form id="f" class="rv"><input class="hp" name="website" tabindex="-1" autocomplete="off">
-<label>Name *<input name="name" required></label><label>Email *<input name="email" type="email" required></label>
-<label>Phone<input name="phone" type="tel"></label><label>Business<input name="business" placeholder="Restaurant, brand…"></label>
+<label>Name *<input name="name" autocomplete="name" required></label><label>Email *<input name="email" type="email" autocomplete="email" required></label>
+<label>Phone<input name="phone" type="tel" autocomplete="tel"></label><label>Business<input name="business" autocomplete="organization" placeholder="Restaurant, brand…"></label>
 <label>Pack size<select name="pack"><option>500 g</option><option>1 kg</option><option>5 kg</option><option>10 kg</option><option>Custom size</option></select></label><label>Monthly quantity<input name="quantity" placeholder="e.g. 200 kg"></label>
 <label class="w">Message *<textarea name="message" rows="4" required></textarea></label>
 <div class="w"><button type="submit" class="btn" id="sb">Send enquiry</button></div><div class="w" id="st" role="status"></div></form></div></section>
@@ -112,36 +112,57 @@ const read=()=>{const s=document.querySelector('.story');tgt=cl(-s.getBoundingCl
 let lt=performance.now();(function loop(now){const dt=Math.min(.05,(now-lt)/1000||.016);lt=now;cur+=(tgt-cur)*(1-Math.exp(-dt/.13));if(Math.abs(tgt-cur)<.0002)cur=tgt;draw(cur);requestAnimationFrame(loop)})(lt);
 addEventListener('scroll',read,{passive:true});addEventListener('resize',read);read();
 const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
-// STATIC EMAIL SETUP: create a free Web3Forms access key for the inbox that should receive enquiries.
-// Paste that key below. The key is designed for use in static websites; do not put private email passwords here.
+
+</script><script>
+// Isolated quote-form script: animation errors cannot stop form submission.
 const WEB3FORMS_ACCESS_KEY = 'f297e0aa-5913-470e-a7e3-6079c53e140c';
-$('f').addEventListener('submit',async e=>{
- e.preventDefault();
- const st=$('st'),b=$('sb');
- st.textContent='';
- const o=Object.fromEntries(new FormData(e.target));
- // Honeypot: silently ignore automated submissions.
- if(o.website) return;
- delete o.website;
- if(!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY==='PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE'){
-  st.style.color='#b3261e';
-  st.textContent='The quote form is not connected yet. Please contact the website owner.';
-  return;
- }
- b.disabled=true;b.textContent='Sending…';
- try{
-  const r=await fetch('https://api.web3forms.com/submit',{
-   method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-   body:JSON.stringify({access_key:WEB3FORMS_ACCESS_KEY,subject:'New PurePeel quote request: '+o.name,from_name:'PurePeel Website',...o})
+(() => {
+  const form = document.getElementById('f');
+  const status = document.getElementById('st');
+  const button = document.getElementById('sb');
+  if (!form || !status || !button) return;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.textContent = '';
+    if (!form.reportValidity()) return;
+
+    const fields = Object.fromEntries(new FormData(form).entries());
+    if (fields.website) return;
+    delete fields.website;
+
+    if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE') {
+      status.style.color = '#b3261e';
+      status.textContent = 'The quote form is not connected yet. Please contact the website owner.';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: 'New PurePeel quote request: ' + (fields.name || 'Website enquiry'),
+          from_name: 'PurePeel Website',
+          ...fields
+        })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Unable to send your request. Please try again.');
+      status.style.color = '#2f6b3f';
+      status.textContent = 'Thank you! Your quote request has been sent. We’ll contact you soon.';
+      form.reset();
+    } catch (error) {
+      status.style.color = '#b3261e';
+      status.textContent = error.message || 'Something went wrong. Please try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Send enquiry';
+    }
   });
-  const d=await r.json();
-  if(!r.ok || !d.success) throw Error(d.message||'Unable to send your request. Please try again.');
-  st.style.color='#2f6b3f';
-  st.textContent='Thank you! Your quote request has been sent. We’ll contact you soon.';
-  e.target.reset();
- }catch(x){
-  st.style.color='#b3261e';
-  st.textContent=x.message||'Something went wrong. Please try again.';
- }finally{b.disabled=false;b.textContent='Send enquiry'}
-});
-</script></body></html>
+})();
+</script>
+</body></html>
